@@ -1,0 +1,35 @@
+# Autocorrección de las prácticas de Fundamentos de IA.
+# Se ejecuta en cada push que cambia un notebook. La nota aparece en
+# la pestaña Actions -> última ejecución -> Summary.
+# No modifiques este fichero.
+name: Autocorrección
+on:
+  push:
+    paths:
+      - "**.ipynb"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Descargar tu entrega
+        uses: actions/checkout@v4
+      - name: Descargar los tests
+        uses: actions/checkout@v4
+        with:
+          repository: montenegro-montes/classroom
+          ref: main
+          path: _fia
+          sparse-checkout: Fundamentos_Inteligencia_Artificial/Autocorreccion
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -q -r _fia/Fundamentos_Inteligencia_Artificial/Autocorreccion/requirements.txt
+      - name: Calcular la nota
+        env:
+          RAIZ_ENTREGA: ${{ github.workspace }}
+        run: python _fia/Fundamentos_Inteligencia_Artificial/Autocorreccion/herramientas/nota.py todas --publico
